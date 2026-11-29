@@ -24,6 +24,7 @@ npm-debug.log*
 pnpm-debug.log*
 .DS_Store
 
-# Testing artifacts
+# Testing artifacts & local private storage
 playwright-report/
 test-results/
+storage/
