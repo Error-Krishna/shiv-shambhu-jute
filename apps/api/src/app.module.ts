@@ -10,6 +10,7 @@ import { validateEnv } from './config/env.schema';
 import { DatabaseModule } from './database/database.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.module';
 import { OwnerProfileModule } from './modules/owner-profile/owner-profile.module';
 import { PartiesModule } from './modules/parties/parties.module';
@@ -33,6 +34,7 @@ import { PartiesModule } from './modules/parties/parties.module';
     AuthModule,
     OwnerProfileModule,
     PartiesModule,
+    CatalogModule,
     HealthModule,
   ],
   providers: [
