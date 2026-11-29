@@ -98,3 +98,26 @@
   - `pnpm --filter @jute/api owner:provision`: Verified CLI provisioning against `jute_test`
   - `pnpm build`: Passed (`@jute/contracts`, `@jute/api`, `@jute/web`)
 - **Next Checkpoint:** Phase 2 — Parties & Catalogue (gated on Phase 1 approval and client confirmation of units/party rules).
+
+---
+
+## Checkpoint 5–7 — Phase 2: Parties, Duplicate Detection, Units & Line-Item Catalogue
+
+- **Date:** 2026-11-29
+- **Phase:** Phase 2 — Parties & Catalogue
+- **Status:** Completed (Awaiting Phase 2 Gate Approval)
+- **Branch:** `feature/phase-2-parties-catalog` (merged to `main` after verification)
+- **Implemented (TDD):**
+  - `packages/contracts` — Added `PARTIES_*` / `CATALOG_*` permissions and `PartyDto`, `PartyDuplicateMatchDto`, `UnitDto`, `CatalogItemDto` contracts.
+  - `apps/api/prisma/migrations/20261129100205_parties_and_catalog` — Added `parties`, `units`, and `catalog_items` tables with `CHECK` constraints (`version >= 1`, `reference_rate >= 0`, `is_purchasable OR is_salable`) and zero inventory/stock columns.
+  - `apps/api/src/modules/parties/` — Supplier/buyer/both CRUD, name/phone/GSTIN normalization, likely-duplicate detection (`409 POTENTIAL_DUPLICATE_PARTY` unless explicitly confirmed), optimistic concurrency, soft archive/restore, and audit events.
+  - `apps/api/src/modules/catalog/` — Configurable measurement units, line-item catalogue (`RAW_MATERIAL`, `FINISHED_GOOD`, `SERVICE`, `OTHER`), decimal-string `referenceRate` (`DECIMAL(14,2)`), optional client-entered HSN/SAC validation (no guessed tax slabs), optimistic concurrency, soft archive/restore, and audit events.
+  - `apps/web` — Responsive `AppShell` navigation, `/parties` directory & duplicate-warning workflow, and `/catalog` units & items management UI.
+- **Checks & Tests Executed:**
+  - `pnpm format:check`: Passed
+  - `pnpm lint`: Passed (4/4 packages)
+  - `pnpm typecheck`: Passed (4/4 packages)
+  - `pnpm test:unit`: Passed (`@jute/api` 7 files, 22 tests; `@jute/web` 4 files, 6 tests)
+  - `pnpm --filter @jute/api test:integration`: Passed (4 files, 16 tests against real PostgreSQL `jute_test`)
+  - `pnpm build`: Passed (`@jute/contracts`, `@jute/api`, `@jute/web`)
+- **Next Checkpoint:** Phase 3 — Purchases & Payables (gated on Phase 2 sign-off and Section 6A/6B/6C client answers).
