@@ -13,9 +13,16 @@ interface AppShellProps {
 }
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Workspace & Security' },
+  { href: '/', label: 'Dashboard' },
+  { href: '/purchases', label: 'Purchases' },
+  { href: '/sales', label: 'Sales' },
+  { href: '/payments', label: 'Payments' },
+  { href: '/expenses', label: 'Expenses' },
+  { href: '/bank-reconciliation', label: 'Bank Recon' },
   { href: '/parties', label: 'Parties' },
-  { href: '/catalog', label: 'Catalogue & Units' },
+  { href: '/catalog', label: 'Catalogue' },
+  { href: '/settings', label: 'Settings' },
+  { href: '/security', label: 'Security' },
 ];
 
 export function AppShell({ profile, healthBadge, children }: AppShellProps) {
@@ -30,7 +37,7 @@ export function AppShell({ profile, healthBadge, children }: AppShellProps) {
   return (
     <div className="min-h-screen bg-stone-50">
       <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div>
             <h1 className="text-lg font-semibold text-stone-900">
               {profile.businessName ?? 'Jute Manufacturing Business Management System'}
@@ -53,7 +60,7 @@ export function AppShell({ profile, healthBadge, children }: AppShellProps) {
         </div>
         <nav
           aria-label="Main navigation"
-          className="mx-auto flex max-w-6xl gap-1 px-4 pb-2 sm:px-6"
+          className="mx-auto flex max-w-7xl flex-wrap gap-1 px-4 pb-2 sm:px-6"
         >
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
@@ -73,7 +80,7 @@ export function AppShell({ profile, healthBadge, children }: AppShellProps) {
           })}
         </nav>
       </header>
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">{children}</main>
     </div>
   );
 }

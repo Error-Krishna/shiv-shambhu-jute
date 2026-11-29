@@ -1,5 +1,5 @@
-import { OwnerWorkspace } from '@/features/auth/OwnerWorkspace';
+import { DashboardOverview } from '@/features/reports/DashboardOverview';
 
 export default function HomePage() {
-  return <OwnerWorkspace />;
+  return <DashboardOverview />;
 }
