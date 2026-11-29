@@ -27,4 +27,5 @@ pnpm-debug.log*
 # Testing artifacts & local private storage
 playwright-report/
 test-results/
-storage/
+/storage/
+apps/api/storage/
