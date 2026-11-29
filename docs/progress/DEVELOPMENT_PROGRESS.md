@@ -74,4 +74,27 @@
 - **Tests Executed:**
   - `pnpm --filter @jute/api test:unit`: 5 files, 16 tests passed
   - `pnpm --filter @jute/api test:integration`: 2 files, 9 tests passed (PostgreSQL constraints, transactions, auth, CSRF, lockout, IDOR, password reset, rate limiting, CORS)
-- **Next Checkpoint:** Checkpoint 4 — Next.js Web Foundation Shell, Owner Auth UI, Web Unit/E2E Tests, and Phase 1 Gate Review.
+- **Commit Hash:** `aecccfc`
+- **Push Status:** Pushed (`aecccfc` -> `origin/main`)
+- **Next Checkpoint:** Checkpoint 4 — Next.js Web Foundation Shell, Owner Auth UI, and Phase 1 Gate Review.
+
+---
+
+## Checkpoint 4 — Web Auth Shell, Full Verification & Phase 1 Gate Ready
+
+- **Date:** 2026-11-29
+- **Phase:** Phase 1 — Engineering Foundation
+- **Status:** Completed (Awaiting Phase 1 Gate Approval)
+- **Implemented (TDD):**
+  - `apps/web/src/lib/env.ts` & `apps/web/src/lib/api-client.ts` — Zod web env validation + `apiFetch` sending `credentials: 'include'` and parsing `ApiErrorEnvelope`.
+  - `apps/web/src/features/auth/` (`LoginForm`, `ResetPasswordPanel`, `OwnerWorkspace`) and `apps/web/src/components/StatusBadge.tsx` — Accessible owner sign-in (`/login`), password recovery (`/reset-password`), and protected Phase 1 owner workspace (`/`) displaying DB readiness, profile management, session revocation, password change, and recent audit events.
+  - `apps/web/tests/unit/` — Unit tests for `apiFetch` and `LoginForm`.
+- **Checks & Tests Executed:**
+  - `pnpm format:check`: Passed
+  - `pnpm lint`: Passed (4/4 packages)
+  - `pnpm typecheck`: Passed (4/4 packages)
+  - `pnpm test:unit`: Passed — `@jute/api` (5 files, 16 tests) + `@jute/web` (2 files, 4 tests)
+  - `pnpm --filter @jute/api test:integration`: Passed — 2 files, 9 tests against real PostgreSQL (`jute_test`)
+  - `pnpm --filter @jute/api owner:provision`: Verified CLI provisioning against `jute_test`
+  - `pnpm build`: Passed (`@jute/contracts`, `@jute/api`, `@jute/web`)
+- **Next Checkpoint:** Phase 2 — Parties & Catalogue (gated on Phase 1 approval and client confirmation of units/party rules).
