@@ -33,5 +33,25 @@
   - `pnpm typecheck`: Passed (4/4 packages)
   - `pnpm build`: Passed (3/3 buildable packages)
   - `prisma migrate deploy` on `jute_dev` & `jute_test`: Passed
-- **Push Status:** Pending push to `origin/main`
-- **Next Checkpoint:** Checkpoint 2 — API Foundation Core (Env Validation, Request IDs, Error Handling, Logging Redaction, Health/Readiness, OpenAPI, DB Integration Tests) via strict TDD.
+- **Push Status:** Pushed (`5a4ed0b` -> `origin/main`)
+- **Next Checkpoint:** Checkpoint 2 — API Foundation Core
+
+---
+
+## Checkpoint 2 — API Foundation Core (Config, Request IDs, Logging Redaction, Error Envelope, Health/Readiness, OpenAPI)
+
+- **Date:** 2026-11-29
+- **Phase:** Phase 1 — Engineering Foundation
+- **Status:** Completed
+- **Implemented (TDD):**
+  - `apps/api/src/config/env.schema.ts` — Zod-validated environment schema with fail-fast checks on `DATABASE_URL`, `SESSION_SECRET` (>=32 chars), strict `CORS_ORIGINS`, and optional `OWNER_BOOTSTRAP_TOKEN` (>=32 chars).
+  - `apps/api/src/common/middleware/request-id.middleware.ts` — Correlation `x-request-id` sanitization & propagation.
+  - `apps/api/src/common/logging/logger.config.ts` — Pino structured JSON logging with sensitive-field redaction (`password`, `token`, `cookie`, `secret`, `otp`, `pin`, `accountNumber`).
+  - `apps/api/src/common/filters/http-exception.filter.ts` — Unified `ApiErrorEnvelope` filter hiding internal 5xx/DB details.
+  - `apps/api/src/database/` — `PrismaService` and `DatabaseModule` with `SELECT 1` readiness probe.
+  - `apps/api/src/modules/health/` — `GET /api/v1/health/live` and `GET /api/v1/health/ready`.
+  - `apps/api/src/app.setup.ts` — Helmet, strict CORS, cookie-parser, global strict `ValidationPipe`, OpenAPI/Swagger (`/api/v1/docs`).
+- **Tests Executed:**
+  - `pnpm --filter @jute/api test:unit`: 3 files, 10 tests passed
+  - `pnpm --filter @jute/api test:integration`: 1 file, 3 tests passed (real PostgreSQL single-owner constraint, rollback, health/readiness, OpenAPI)
+- **Next Checkpoint:** Checkpoint 3 — Secure Owner Authentication, Provisioning, Audit Foundation, and Security Tests.
