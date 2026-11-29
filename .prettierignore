@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.next/
+coverage/
+.turbo/
+pnpm-lock.yaml
+docs/product/PRODUCT_SOURCE_OF_TRUTH.pdf
+docs/*.pdf
+playwright-report/
+test-results/

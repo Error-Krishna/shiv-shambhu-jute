@@ -32,6 +32,7 @@ flowchart TB
 All domain logic lives in cohesive modules inside `apps/api/src/modules/`. Modules communicate through explicit service interfaces and share a single PostgreSQL database with transaction boundaries.
 
 ### Phase 1 Foundation Modules (Implemented in Phase 1)
+
 - `config/`: Environment schema validation (fail-fast at startup).
 - `database/`: Prisma client lifecycle, health probe (`SELECT 1`), transaction wrapper.
 - `common/`: Correlation/Request ID middleware, Pino structured logger with sensitive-field redaction, global HTTP exception filter (standardized error envelope without stack/SQL leaks), validation pipe, `PermissionsGuard` + `AuthGuard`, CSRF Origin guard for cookie mutations.
@@ -41,6 +42,7 @@ All domain logic lives in cohesive modules inside `apps/api/src/modules/`. Modul
 - `health/`: `GET /api/v1/health/live` and `GET /api/v1/health/ready` (DB readiness).
 
 ### Planned Domain Modules (Deferred to Phases 2–8; NOT scaffolded in Phase 1)
+
 - `parties/` (Phase 2)
 - `catalog/` (Phase 2)
 - `purchases/` (Phase 3)

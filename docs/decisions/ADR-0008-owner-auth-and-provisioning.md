@@ -5,9 +5,11 @@
 - **Source:** Source of Truth v1.1 (Section 0, Section 7, Section 13)
 
 ## Context
+
 MVP requires a single owner account without seeded production default passwords, while keeping authorization extensible for future delegated employee accounts. No SMTP/email vendor is confirmed yet in Phase 1.
 
 ## Decision
+
 1. **Password Hashing:** Use Argon2id (`argon2` library) with strong memory/time parameters and enforce minimum password policy at API/CLI boundaries.
 2. **Owner Provisioning (Zero Default Credentials):** Support initial single-owner provisioning exclusively when zero owner accounts exist, via:
    - CLI bootstrap script (`pnpm --filter @jute/api owner:provision`) reading explicit operator-supplied parameters/environment, and/or
@@ -17,6 +19,7 @@ MVP requires a single owner account without seeded production default passwords,
 5. **Extensible Authorization:** Protect all non-public endpoints with `AuthGuard` + `PermissionsGuard` (`@RequirePermissions(...)`). Owner accounts hold `isOwner = true` (or wildcard owner grant), allowing future `DelegatedRole`/`Permission` assignments without changing controller contracts.
 
 ## Consequences
+
 - Zero hardcoded or seeded default passwords exist anywhere in code or migrations.
 - Instant session revocation (logout, logout-all, password reset, account lock/deactivation) works server-side.
 - Future delegated RBAC (if approved post-MVP) can attach cleanly to the existing guard infrastructure.

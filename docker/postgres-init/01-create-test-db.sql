@@ -1,0 +1,1 @@
+CREATE DATABASE jute_test;

@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: jute-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jute
+      POSTGRES_PASSWORD: jute_dev_only
+      POSTGRES_DB: jute_dev
+    ports:
+      - '5432:5432'
+    volumes:
+      - jute_postgres_data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U jute -d jute_dev']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  jute_postgres_data:

@@ -8,6 +8,7 @@
 ## 1. Strict TDD Loop
 
 Every business rule, security policy, and foundation invariant follows:
+
 1. Write a failing test defining expected behaviour and edge cases.
 2. Run the test and confirm it fails for the expected reason.
 3. Implement the smallest correct solution.
@@ -19,12 +20,12 @@ Every business rule, security policy, and foundation invariant follows:
 
 ## 2. Test Layers
 
-| Layer | Tooling | Scope (Phase 1) |
-| :--- | :--- | :--- |
-| **Unit Tests** | Vitest (`apps/api`, `apps/web`) | Env config validation, password policy & Argon2id hashing, token hashing/timing-safe checks, error filter formatting, permission guard logic, redaction helpers. |
+| Layer                                   | Tooling                                       | Scope (Phase 1)                                                                                                                                                                                  |
+| :-------------------------------------- | :-------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Unit Tests**                          | Vitest (`apps/api`, `apps/web`)               | Env config validation, password policy & Argon2id hashing, token hashing/timing-safe checks, error filter formatting, permission guard logic, redaction helpers.                                 |
 | **Integration Tests (Real PostgreSQL)** | Vitest + Supertest + PostgreSQL (`jute_test`) | Prisma migrations, unique/check constraints, transaction rollback on failure, owner bootstrap single-owner invariant, session creation & revocation, lockout persistence, audit event atomicity. |
-| **API / Security Tests** | Supertest against NestJS app + real DB | `401` unauthenticated, `403` CSRF origin mismatch / invalid bootstrap token, `429` login throttling, `400` strict DTO validation, helmet headers, CORS allowlist, log redaction. |
-| **E2E Tests** | Playwright (`apps/web`) | Owner login UI, invalid login feedback, protected route redirect, authenticated dashboard shell, session revocation / logout. |
+| **API / Security Tests**                | Supertest against NestJS app + real DB        | `401` unauthenticated, `403` CSRF origin mismatch / invalid bootstrap token, `429` login throttling, `400` strict DTO validation, helmet headers, CORS allowlist, log redaction.                 |
+| **E2E Tests**                           | Playwright (`apps/web`)                       | Owner login UI, invalid login feedback, protected route redirect, authenticated dashboard shell, session revocation / logout.                                                                    |
 
 ---
 

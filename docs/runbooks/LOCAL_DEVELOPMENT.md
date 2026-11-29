@@ -1,11 +1,13 @@
 # Local Development Runbook
 
 ## Prerequisites
+
 - Node.js >= 22 (tested on Node v24)
 - `pnpm` >= 9
 - Docker Desktop (for local PostgreSQL)
 
 ## Setup
+
 1. Copy `.env.example` to `.env` (and `apps/api/.env` / `apps/web/.env.local` if running apps individually, or load root `.env`).
 2. Start PostgreSQL:
    ```bash
@@ -23,7 +25,7 @@
    ```bash
    pnpm --filter @jute/api owner:provision --email owner@example.com --name "Business Owner"
    ```
-   *(The script securely prompts for the password or reads `PROVISION_OWNER_PASSWORD` without storing defaults.)*
+   _(The script securely prompts for the password or reads `PROVISION_OWNER_PASSWORD` without storing defaults.)_
 6. Start API and Web in development mode:
    ```bash
    pnpm dev
