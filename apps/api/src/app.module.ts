@@ -11,11 +11,13 @@ import { DatabaseModule } from './database/database.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
+import { ExpensesModule } from './modules/expenses/expenses.module';
 import { HealthModule } from './modules/health/health.module';
 import { OwnerProfileModule } from './modules/owner-profile/owner-profile.module';
 import { PartiesModule } from './modules/parties/parties.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { PurchasesModule } from './modules/purchases/purchases.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { SalesModule } from './modules/sales/sales.module';
 import { SettingsModule } from './modules/settings/settings.module';
 
@@ -43,6 +45,8 @@ import { SettingsModule } from './modules/settings/settings.module';
     PurchasesModule,
     SalesModule,
     PaymentsModule,
+    ExpensesModule,
+    ReportsModule,
     HealthModule,
   ],
   providers: [

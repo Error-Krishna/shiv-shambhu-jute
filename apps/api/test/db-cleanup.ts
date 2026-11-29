@@ -1,6 +1,15 @@
 import type { PrismaService } from '../src/database/prisma.service';
 
 export async function resetTestDatabase(prisma: PrismaService): Promise<void> {
+  await prisma.bankMatch.deleteMany({});
+  await prisma.bankTransaction.deleteMany({});
+  await prisma.bankStatementImport.deleteMany({});
+  await prisma.bankSyncRun.deleteMany({});
+  await prisma.bankConnection.deleteMany({});
+  await prisma.bankAccount.deleteMany({});
+  await prisma.expensePayment.deleteMany({});
+  await prisma.expense.deleteMany({});
+  await prisma.expenseCategory.deleteMany({});
   await prisma.paymentAllocation.deleteMany({});
   await prisma.payment.deleteMany({});
   await prisma.purchaseLine.deleteMany({});

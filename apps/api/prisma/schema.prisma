@@ -69,6 +69,38 @@ enum AllocationStatus {
   REVERSED
 }
 
+enum BankTxDirection {
+  CREDIT
+  DEBIT
+}
+
+enum BankImportState {
+  IMPORTED
+  MATCH_SUGGESTED
+  CONFIRMED
+  REJECTED
+  DUPLICATE
+  NEEDS_REVIEW
+}
+
+enum BankMatchTargetType {
+  PAYMENT
+  EXPENSE
+}
+
+enum BankMatchDecision {
+  SUGGESTED
+  CONFIRMED
+  REJECTED
+}
+
+enum BankConsentStatus {
+  PENDING_CONSENT
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
 model BusinessSettings {
   id                      String      @id @default(uuid()) @db.Uuid
   singletonKey            String      @unique @default("DEFAULT") @map("singleton_key") @db.VarChar(16)
@@ -206,6 +238,7 @@ model Party {
   purchases       Purchase[]
   sales           Sale[]
   payments        Payment[]
+  expenses        Expense[]
 
   @@index([partyType, isActive])
   @@index([normalizedName])
@@ -425,4 +458,180 @@ model PaymentAllocation {
   @@index([purchaseId, status])
   @@index([saleId, status])
   @@map("payment_allocations")
+}
+
+model ExpenseCategory {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    @unique @db.VarChar(120)
+  description String?   @db.VarChar(300)
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  expenses    Expense[]
+
+  @@map("expense_categories")
+}
+
+model Expense {
+  id                      String           @id @default(uuid()) @db.Uuid
+  categoryId              String           @map("category_id") @db.Uuid
+  partyId                 String?          @map("party_id") @db.Uuid
+  payeeName               String           @map("payee_name") @db.VarChar(200)
+  expenseDate             DateTime         @map("expense_date") @db.Date
+  description             String           @db.VarChar(500)
+  amount                  Decimal          @db.Decimal(14, 2)
+  paymentMode             PaymentMode      @map("payment_mode")
+  referenceNo             String?          @map("reference_no") @db.VarChar(100)
+  accountLabel            String?          @map("account_label") @db.VarChar(120)
+  attachmentName          String?          @map("attachment_name") @db.VarChar(255)
+  attachmentStorageKey    String?          @map("attachment_storage_key") @db.VarChar(255)
+  attachmentMimeType      String?          @map("attachment_mime_type") @db.VarChar(100)
+  status                  DocumentStatus   @default(DRAFT)
+  linkedBankTransactionId String?          @map("linked_bank_transaction_id") @db.Uuid
+  postedAt                DateTime?        @map("posted_at") @db.Timestamptz(6)
+  cancelledAt             DateTime?        @map("cancelled_at") @db.Timestamptz(6)
+  cancellationReason      String?          @map("cancellation_reason") @db.VarChar(500)
+  version                 Int              @default(1)
+  createdAt               DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  category                ExpenseCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  party                   Party?           @relation(fields: [partyId], references: [id], onDelete: SetNull)
+  payments                ExpensePayment[]
+
+  @@index([categoryId, expenseDate(sort: Desc)])
+  @@index([status, expenseDate(sort: Desc)])
+  @@map("expenses")
+}
+
+model ExpensePayment {
+  id          String      @id @default(uuid()) @db.Uuid
+  expenseId   String      @map("expense_id") @db.Uuid
+  paymentDate DateTime    @map("payment_date") @db.Date
+  amount      Decimal     @db.Decimal(14, 2)
+  mode        PaymentMode
+  referenceNo String?     @map("reference_no") @db.VarChar(100)
+  notes       String?     @db.VarChar(500)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  expense     Expense     @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+
+  @@index([expenseId])
+  @@map("expense_payments")
+}
+
+model BankAccount {
+  id                  String                @id @default(uuid()) @db.Uuid
+  accountLabel        String                @map("account_label") @db.VarChar(120)
+  bankName            String                @map("bank_name") @db.VarChar(120)
+  maskedAccountNumber String                @map("masked_account_number") @db.VarChar(32)
+  ifscCode            String?               @map("ifsc_code") @db.VarChar(16)
+  accountType         String                @default("CURRENT") @map("account_type") @db.VarChar(40)
+  isActive            Boolean               @default(true) @map("is_active")
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  imports             BankStatementImport[]
+  transactions        BankTransaction[]
+  connections         BankConnection[]
+
+  @@unique([bankName, maskedAccountNumber])
+  @@map("bank_accounts")
+}
+
+model BankStatementImport {
+  id             String            @id @default(uuid()) @db.Uuid
+  bankAccountId  String            @map("bank_account_id") @db.Uuid
+  fileName       String            @map("file_name") @db.VarChar(255)
+  fileSha256     String            @map("file_sha256") @db.Char(64)
+  storageKey     String            @map("storage_key") @db.VarChar(255)
+  parserVersion  String            @map("parser_version") @db.VarChar(32)
+  totalRows      Int               @map("total_rows")
+  importedRows   Int               @map("imported_rows")
+  duplicateRows  Int               @map("duplicate_rows")
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  bankAccount    BankAccount       @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+  transactions   BankTransaction[]
+
+  @@unique([bankAccountId, fileSha256])
+  @@map("bank_statement_imports")
+}
+
+model BankTransaction {
+  id                String               @id @default(uuid()) @db.Uuid
+  bankAccountId     String               @map("bank_account_id") @db.Uuid
+  importId          String?              @map("import_id") @db.Uuid
+  sourceRowNumber   Int?                 @map("source_row_number")
+  transactionDate   DateTime             @map("transaction_date") @db.Date
+  description       String               @db.VarChar(500)
+  referenceNo       String?              @map("reference_no") @db.VarChar(120)
+  direction         BankTxDirection
+  amount            Decimal              @db.Decimal(14, 2)
+  providerTxId      String?              @map("provider_tx_id") @db.VarChar(128)
+  dedupeFingerprint String               @map("dedupe_fingerprint") @db.Char(64)
+  importState       BankImportState      @default(IMPORTED) @map("import_state")
+  linkedPaymentId   String?              @map("linked_payment_id") @db.Uuid
+  linkedExpenseId   String?              @map("linked_expense_id") @db.Uuid
+  notes             String?              @db.VarChar(500)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bankAccount       BankAccount          @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+  importBatch       BankStatementImport? @relation(fields: [importId], references: [id], onDelete: SetNull)
+  matches           BankMatch[]
+
+  @@index([bankAccountId, transactionDate(sort: Desc)])
+  @@index([bankAccountId, providerTxId])
+  @@index([bankAccountId, dedupeFingerprint])
+  @@index([importState])
+  @@map("bank_transactions")
+}
+
+model BankMatch {
+  id                String              @id @default(uuid()) @db.Uuid
+  bankTransactionId String              @map("bank_transaction_id") @db.Uuid
+  targetType        BankMatchTargetType @map("target_type")
+  targetId          String              @map("target_id") @db.Uuid
+  confidenceScore   Int                 @map("confidence_score")
+  matchReasons      Json                @default("[]") @map("match_reasons")
+  decision          BankMatchDecision   @default(SUGGESTED)
+  decisionReason    String?             @map("decision_reason") @db.VarChar(500)
+  decidedById       String?             @map("decided_by_id") @db.Uuid
+  decidedAt         DateTime?           @map("decided_at") @db.Timestamptz(6)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  bankTransaction   BankTransaction     @relation(fields: [bankTransactionId], references: [id], onDelete: Cascade)
+
+  @@index([bankTransactionId, decision])
+  @@map("bank_matches")
+}
+
+model BankConnection {
+  id              String            @id @default(uuid()) @db.Uuid
+  bankAccountId   String            @map("bank_account_id") @db.Uuid
+  providerCode    String            @map("provider_code") @db.VarChar(64)
+  consentHandle   String            @map("consent_handle") @db.VarChar(128)
+  consentStatus   BankConsentStatus @default(PENDING_CONSENT) @map("consent_status")
+  liveMode        Boolean           @default(false) @map("live_mode")
+  lastSyncedAt    DateTime?         @map("last_synced_at") @db.Timestamptz(6)
+  lastSyncStatus  String?           @map("last_sync_status") @db.VarChar(64)
+  lastErrorMessage String?          @map("last_error_message") @db.VarChar(500)
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bankAccount     BankAccount       @relation(fields: [bankAccountId], references: [id], onDelete: Cascade)
+  syncRuns        BankSyncRun[]
+
+  @@index([bankAccountId])
+  @@map("bank_connections")
+}
+
+model BankSyncRun {
+  id             String         @id @default(uuid()) @db.Uuid
+  connectionId   String         @map("connection_id") @db.Uuid
+  status         String         @db.VarChar(32)
+  fetchedCount   Int            @default(0) @map("fetched_count")
+  importedCount  Int            @default(0) @map("imported_count")
+  duplicateCount Int            @default(0) @map("duplicate_count")
+  errorMessage   String?        @map("error_message") @db.VarChar(500)
+  startedAt      DateTime       @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt    DateTime?      @map("completed_at") @db.Timestamptz(6)
+  connection     BankConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@index([connectionId, startedAt(sort: Desc)])
+  @@map("bank_sync_runs")
 }
