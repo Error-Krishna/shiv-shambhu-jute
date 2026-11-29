@@ -10,6 +10,7 @@ import { validateEnv } from './config/env.schema';
 import { DatabaseModule } from './database/database.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BankReconciliationModule } from './modules/bank-reconciliation/bank-reconciliation.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
 import { HealthModule } from './modules/health/health.module';
@@ -47,6 +48,7 @@ import { SettingsModule } from './modules/settings/settings.module';
     PaymentsModule,
     ExpensesModule,
     ReportsModule,
+    BankReconciliationModule,
     HealthModule,
   ],
   providers: [

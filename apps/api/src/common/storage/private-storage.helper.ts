@@ -39,12 +39,19 @@ function assertSafeStorageKey(storageKey: string): string {
   return target;
 }
 
-export function detectAllowedReceiptMime(buffer: Buffer, declaredMime: string): {
+export function detectAllowedReceiptMime(
+  buffer: Buffer,
+  declaredMime: string,
+): {
   mimeType: 'application/pdf' | 'image/png' | 'image/jpeg';
   ext: 'pdf' | 'png' | 'jpg';
 } {
   if (buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-') {
-    if (declaredMime && declaredMime !== 'application/pdf' && declaredMime !== 'application/octet-stream') {
+    if (
+      declaredMime &&
+      declaredMime !== 'application/pdf' &&
+      declaredMime !== 'application/octet-stream'
+    ) {
       throw new BadRequestException({
         code: 'INVALID_ATTACHMENT_TYPE',
         message: 'Declared MIME type does not match PDF file header',
@@ -64,7 +71,11 @@ export function detectAllowedReceiptMime(buffer: Buffer, declaredMime: string): 
     buffer[6] === 0x1a &&
     buffer[7] === 0x0a
   ) {
-    if (declaredMime && declaredMime !== 'image/png' && declaredMime !== 'application/octet-stream') {
+    if (
+      declaredMime &&
+      declaredMime !== 'image/png' &&
+      declaredMime !== 'application/octet-stream'
+    ) {
       throw new BadRequestException({
         code: 'INVALID_ATTACHMENT_TYPE',
         message: 'Declared MIME type does not match PNG file header',
@@ -176,7 +187,9 @@ export async function readPrivateFile(storageKey: string): Promise<Buffer> {
   }
 }
 
-export async function deletePrivateFileIfExists(storageKey: string | null | undefined): Promise<void> {
+export async function deletePrivateFileIfExists(
+  storageKey: string | null | undefined,
+): Promise<void> {
   if (!storageKey) return;
   try {
     const fullPath = assertSafeStorageKey(storageKey);
