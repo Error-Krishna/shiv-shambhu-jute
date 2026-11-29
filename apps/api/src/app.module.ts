@@ -16,6 +16,7 @@ import { OwnerProfileModule } from './modules/owner-profile/owner-profile.module
 import { PartiesModule } from './modules/parties/parties.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { PurchasesModule } from './modules/purchases/purchases.module';
+import { SalesModule } from './modules/sales/sales.module';
 import { SettingsModule } from './modules/settings/settings.module';
 
 @Module({
@@ -40,6 +41,7 @@ import { SettingsModule } from './modules/settings/settings.module';
     CatalogModule,
     SettingsModule,
     PurchasesModule,
+    SalesModule,
     PaymentsModule,
     HealthModule,
   ],
