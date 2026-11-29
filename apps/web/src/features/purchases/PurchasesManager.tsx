@@ -55,9 +55,9 @@ export function PurchasesManager() {
   const loadData = useCallback(async () => {
     try {
       const [purRes, partyRes, catRes, taxRes] = await Promise.all([
-        apiFetch<PaginatedResponse<PurchaseDto>>('/purchases?limit=50'),
-        apiFetch<PaginatedResponse<PartyDto>>('/parties?limit=100'),
-        apiFetch<PaginatedResponse<CatalogItemDto>>('/catalog/items?limit=100'),
+        apiFetch<PaginatedResponse<PurchaseDto>>('/purchases?pageSize=50'),
+        apiFetch<PaginatedResponse<PartyDto>>('/parties?pageSize=100'),
+        apiFetch<PaginatedResponse<CatalogItemDto>>('/catalog/items?pageSize=100'),
         apiFetch<TaxRateDto[]>('/settings/tax-rates'),
       ]);
       setPurchases(purRes.items);

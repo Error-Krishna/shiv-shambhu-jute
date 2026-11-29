@@ -55,9 +55,9 @@ export function SalesManager() {
   const loadData = useCallback(async () => {
     try {
       const [saleRes, partyRes, catRes, taxRes] = await Promise.all([
-        apiFetch<PaginatedResponse<SaleDto>>('/sales?limit=50'),
-        apiFetch<PaginatedResponse<PartyDto>>('/parties?limit=100'),
-        apiFetch<PaginatedResponse<CatalogItemDto>>('/catalog/items?limit=100'),
+        apiFetch<PaginatedResponse<SaleDto>>('/sales?pageSize=50'),
+        apiFetch<PaginatedResponse<PartyDto>>('/parties?pageSize=100'),
+        apiFetch<PaginatedResponse<CatalogItemDto>>('/catalog/items?pageSize=100'),
         apiFetch<TaxRateDto[]>('/settings/tax-rates'),
       ]);
       setSales(saleRes.items);

@@ -120,4 +120,26 @@
   - `pnpm test:unit`: Passed (`@jute/api` 7 files, 22 tests; `@jute/web` 4 files, 6 tests)
   - `pnpm --filter @jute/api test:integration`: Passed (4 files, 16 tests against real PostgreSQL `jute_test`)
   - `pnpm build`: Passed (`@jute/contracts`, `@jute/api`, `@jute/web`)
-- **Next Checkpoint:** Phase 3 — Purchases & Payables (gated on Phase 2 sign-off and Section 6A/6B/6C client answers).
+- **Commit Hash:** `203a076` (merged to `main`)
+
+---
+
+## Checkpoint 8–12 — Complete Phases 3–8 Implementation, Web UI, Playwright E2E & Hardening
+
+- **Date:** 2026-11-29
+- **Phases:** Phases 3–9 + Phase 10 Plan
+- **Status:** Completed & Verified
+- **Implemented Across Backend & Shared Contracts:**
+  - `decimal.js` financial engine + `BusinessSettings` & configurable `TaxRate` master (`SettingsModule`)
+  - Purchases (`PurchasesModule`) + Payments/Allocations/Cheque Clear & Bounce/Reverse/Refund (`PaymentsModule`)
+  - Sales (`SalesModule`) with atomic FY sequential invoice numbering (`invoice_sequences`), external invoice entry, and `pdfkit` PDF invoice streaming (`GET /api/v1/sales/:id/pdf`)
+  - Expenses (`ExpensesModule`) with categories, partial/full payments, overpayment guard, and private magic-byte-validated receipt upload/download (`apps/api/src/common/storage/private-storage.helper.ts`)
+  - Dashboard & Drill-down Reports (`ReportsModule`) with reconciled INR KPIs, trends, receivables/payables, formula-safe CSV exports, and explicit `netProfit.status = 'UNAVAILABLE'`
+  - Bank Statement Reconciliation (`BankReconciliationModule`) with CSV/XLSX parser, preview before commit, fingerprint deduplication, advisory suggestions, manual confirm/reject/non-business, plus Phase 8 read-only `AccountAggregatorSandboxProvider`
+- **Implemented Across Web (`apps/web`):**
+  - Updated `AppShell` navigation and implemented `/`, `/purchases`, `/sales` (PDF download + WhatsApp share), `/payments`, `/expenses`, `/bank-reconciliation`, `/settings`, and `/security` using Indian Rupee formatting (`en-IN`)
+- **Hardening, E2E & Documentation:**
+  - Caught & fixed two real browser integration issues via Playwright E2E: pagination query param (`pageSize` vs `limit`) across Purchases/Sales/Payments and CORS `allowedHeaders`/`exposedHeaders` (`idempotency-key`, `Content-Disposition`) in `apps/api/src/app.setup.ts`
+  - Executed PostgreSQL `pg_dump` -> `pg_restore` drill into `jute_restore_drill` (verified row counts, exit code `0`)
+  - Authored [DEPLOYMENT.md](../runbooks/DEPLOYMENT.md) and [ANDROID_IMPLEMENTATION_PLAN.md](../api/ANDROID_IMPLEMENTATION_PLAN.md)
+  - Updated [IMPLEMENTATION_ROADMAP.md](./IMPLEMENTATION_ROADMAP.md) and [BACKUP_AND_RECOVERY.md](../runbooks/BACKUP_AND_RECOVERY.md)

@@ -39,10 +39,10 @@ export function PaymentsManager() {
   const loadAll = useCallback(async () => {
     try {
       const [payRes, partyRes, saleRes, purRes] = await Promise.all([
-        apiFetch<PaginatedResponse<PaymentDto>>('/payments?limit=50'),
-        apiFetch<PaginatedResponse<PartyDto>>('/parties?limit=100'),
-        apiFetch<PaginatedResponse<SaleDto>>('/sales?status=POSTED&limit=100'),
-        apiFetch<PaginatedResponse<PurchaseDto>>('/purchases?status=POSTED&limit=100'),
+        apiFetch<PaginatedResponse<PaymentDto>>('/payments?pageSize=50'),
+        apiFetch<PaginatedResponse<PartyDto>>('/parties?pageSize=100'),
+        apiFetch<PaginatedResponse<SaleDto>>('/sales?status=POSTED&pageSize=100'),
+        apiFetch<PaginatedResponse<PurchaseDto>>('/purchases?status=POSTED&pageSize=100'),
       ]);
       setPayments(payRes.items);
       setParties(partyRes.items.filter((p) => p.isActive));
