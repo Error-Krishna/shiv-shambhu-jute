@@ -7,6 +7,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum PartyType {
+  SUPPLIER
+  CUSTOMER
+  BOTH
+}
+
+enum CatalogItemKind {
+  RAW_MATERIAL
+  FINISHED_GOOD
+  SERVICE
+  OTHER
+}
+
 model OwnerAccount {
   id                  String               @id @default(uuid()) @db.Uuid
   email               String               @unique @db.VarChar(320)
@@ -74,4 +87,65 @@ model AuditEvent {
   @@index([entityType, entityId, createdAt(sort: Desc)])
   @@index([action, createdAt(sort: Desc)])
   @@map("audit_events")
+}
+
+model Party {
+  id              String    @id @default(uuid()) @db.Uuid
+  partyType       PartyType @map("party_type")
+  name            String    @db.VarChar(200)
+  normalizedName  String    @map("normalized_name") @db.VarChar(200)
+  phone           String?   @db.VarChar(20)
+  normalizedPhone String?   @map("normalized_phone") @db.VarChar(20)
+  email           String?   @db.VarChar(320)
+  gstin           String?   @db.VarChar(15)
+  billingAddress  String?   @map("billing_address") @db.VarChar(500)
+  shippingAddress String?   @map("shipping_address") @db.VarChar(500)
+  state           String?   @db.VarChar(100)
+  notes           String?   @db.VarChar(1000)
+  isActive        Boolean   @default(true) @map("is_active")
+  version         Int       @default(1)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([partyType, isActive])
+  @@index([normalizedName])
+  @@index([normalizedPhone])
+  @@index([gstin])
+  @@map("parties")
+}
+
+model Unit {
+  id        String        @id @default(uuid()) @db.Uuid
+  code      String        @unique @db.VarChar(24)
+  name      String        @db.VarChar(80)
+  isActive  Boolean       @default(true) @map("is_active")
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  items     CatalogItem[]
+
+  @@map("units")
+}
+
+model CatalogItem {
+  id             String          @id @default(uuid()) @db.Uuid
+  kind           CatalogItemKind
+  name           String          @db.VarChar(200)
+  normalizedName String          @map("normalized_name") @db.VarChar(200)
+  skuCode        String?         @unique @map("sku_code") @db.VarChar(64)
+  unitId         String          @map("unit_id") @db.Uuid
+  hsnSacCode     String?         @map("hsn_sac_code") @db.VarChar(16)
+  referenceRate  Decimal?        @map("reference_rate") @db.Decimal(14, 2)
+  isPurchasable  Boolean         @default(true) @map("is_purchasable")
+  isSalable      Boolean         @default(true) @map("is_salable")
+  notes          String?         @db.VarChar(1000)
+  isActive       Boolean         @default(true) @map("is_active")
+  version        Int             @default(1)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  unit           Unit            @relation(fields: [unitId], references: [id], onDelete: Restrict)
+
+  @@index([kind, isActive])
+  @@index([normalizedName])
+  @@index([unitId])
+  @@map("catalog_items")
 }

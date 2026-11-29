@@ -9,6 +9,7 @@ import type {
 } from '@jute/contracts';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { AppShell } from '@/components/AppShell';
 import { StatusBadge } from '@/components/StatusBadge';
 import { ApiClientError, apiFetch } from '@/lib/api-client';
 
@@ -118,11 +119,6 @@ export function OwnerWorkspace() {
     router.replace('/login');
   }
 
-  async function handleLogout() {
-    await apiFetch<{ ok: boolean }>('/auth/logout', { method: 'POST' });
-    router.replace('/login');
-  }
-
   if (loading) {
     return (
       <main className="mx-auto max-w-5xl px-6 py-12">
@@ -136,41 +132,22 @@ export function OwnerWorkspace() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-stone-900">
-            {profile.businessName ?? 'Jute Manufacturing Business Management System'}
-          </h1>
-          <p className="text-sm text-stone-600">
-            Signed in as <span className="font-medium text-stone-900">{profile.fullName}</span> (
-            {profile.email})
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <StatusBadge
-            tone={health?.checks?.database === 'up' ? 'success' : 'danger'}
-            label={health?.checks?.database === 'up' ? 'API & PostgreSQL Ready' : 'DB Degraded'}
-          />
-          <button
-            type="button"
-            onClick={() => void handleLogout()}
-            className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-stone-800 hover:bg-stone-100"
-          >
-            Sign out
-          </button>
-        </div>
-      </header>
-
+    <AppShell
+      profile={profile}
+      healthBadge={{
+        tone: health?.checks?.database === 'up' ? 'success' : 'danger',
+        label: health?.checks?.database === 'up' ? 'API & PostgreSQL Ready' : 'DB Degraded',
+      }}
+    >
       <section
         aria-label="Phase Status"
         className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
       >
-        <p className="font-semibold">Phase 1 Engineering Foundation Active</p>
+        <p className="font-semibold">Phase 2 Active — Parties &amp; Catalogue</p>
         <p className="mt-1">
-          Owner authentication, session revocation, audit trail, and PostgreSQL foundation are live.
-          Business modules (Parties, Purchases, Sales, Payments, Expenses, Bank Reconciliation) are
-          gated until Phase 1 approval and client discovery sign-off.
+          Suppliers, buyers, duplicate detection, and item/unit master data are active. Purchases,
+          sales, GST tax calculations, expenses, and bank reconciliation await Phase 2 sign-off and
+          client discovery rules.
         </p>
       </section>
 
@@ -340,6 +317,6 @@ export function OwnerWorkspace() {
           </table>
         </div>
       </section>
-    </main>
+    </AppShell>
   );
 }
