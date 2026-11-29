@@ -12,6 +12,7 @@ import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { OwnerProfileModule } from './modules/owner-profile/owner-profile.module';
+import { PartiesModule } from './modules/parties/parties.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { OwnerProfileModule } from './modules/owner-profile/owner-profile.module
     AuditModule,
     AuthModule,
     OwnerProfileModule,
+    PartiesModule,
     HealthModule,
   ],
   providers: [
