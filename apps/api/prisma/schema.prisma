@@ -20,6 +20,59 @@ enum CatalogItemKind {
   OTHER
 }
 
+enum PricingMode {
+  EXCLUSIVE
+  INCLUSIVE
+}
+
+model BusinessSettings {
+  id                      String      @id @default(uuid()) @db.Uuid
+  singletonKey            String      @unique @default("DEFAULT") @map("singleton_key") @db.VarChar(16)
+  legalName               String?     @map("legal_name") @db.VarChar(200)
+  tradeName               String?     @map("trade_name") @db.VarChar(200)
+  gstin                   String?     @db.VarChar(15)
+  registeredState         String?     @map("registered_state") @db.VarChar(100)
+  address                 String?     @db.VarChar(500)
+  phone                   String?     @db.VarChar(30)
+  email                   String?     @db.VarChar(320)
+  logoDataUrl             String?     @map("logo_data_url")
+  invoicePrefix           String      @default("INV") @map("invoice_prefix") @db.VarChar(16)
+  financialYearStartMonth Int         @default(4) @map("financial_year_start_month")
+  invoiceTerms            String?     @map("invoice_terms") @db.VarChar(1000)
+  bankDetailsText         String?     @map("bank_details_text") @db.VarChar(500)
+  defaultPricingMode      PricingMode @default(EXCLUSIVE) @map("default_pricing_mode")
+  gstConfigApproved       Boolean     @default(false) @map("gst_config_approved")
+  createdAt               DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("business_settings")
+}
+
+model TaxRate {
+  id                     String   @id @default(uuid()) @db.Uuid
+  name                   String   @db.VarChar(120)
+  hsnSacCode             String?  @map("hsn_sac_code") @db.VarChar(16)
+  ratePercent            Decimal  @map("rate_percent") @db.Decimal(5, 2)
+  isApprovedByAccountant Boolean  @default(false) @map("is_approved_by_accountant")
+  isActive               Boolean  @default(true) @map("is_active")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([name, ratePercent])
+  @@map("tax_rates")
+}
+
+model InvoiceSequence {
+  id            String   @id @default(uuid()) @db.Uuid
+  seriesKey     String   @map("series_key") @db.VarChar(32)
+  financialYear String   @map("financial_year") @db.VarChar(16)
+  lastNumber    Int      @default(0) @map("last_number")
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([seriesKey, financialYear])
+  @@map("invoice_sequences")
+}
+
 model OwnerAccount {
   id                  String               @id @default(uuid()) @db.Uuid
   email               String               @unique @db.VarChar(320)

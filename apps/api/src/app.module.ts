@@ -14,6 +14,7 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.module';
 import { OwnerProfileModule } from './modules/owner-profile/owner-profile.module';
 import { PartiesModule } from './modules/parties/parties.module';
+import { SettingsModule } from './modules/settings/settings.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { PartiesModule } from './modules/parties/parties.module';
     OwnerProfileModule,
     PartiesModule,
     CatalogModule,
+    SettingsModule,
     HealthModule,
   ],
   providers: [
