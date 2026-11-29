@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { PrismaService } from '../src/database/prisma.service';
+import { resetTestDatabase } from './db-cleanup';
 
 describe('Parties Integration & Security Tests (Real PostgreSQL)', () => {
   let app: INestApplication;
@@ -36,11 +37,7 @@ describe('Parties Integration & Security Tests (Real PostgreSQL)', () => {
   });
 
   beforeEach(async () => {
-    await prisma.party.deleteMany({});
-    await prisma.auditEvent.deleteMany({});
-    await prisma.passwordResetToken.deleteMany({});
-    await prisma.authSession.deleteMany({});
-    await prisma.ownerAccount.deleteMany({});
+    await resetTestDatabase(prisma);
   });
 
   afterAll(async () => {

@@ -25,6 +25,50 @@ enum PricingMode {
   INCLUSIVE
 }
 
+enum SupplyType {
+  INTRA_STATE
+  INTER_STATE
+  NO_GST
+}
+
+enum DocumentStatus {
+  DRAFT
+  POSTED
+  CANCELLED
+}
+
+enum EntryMode {
+  APP_ENTRY
+  EXTERNAL_RECORD
+}
+
+enum PaymentDirection {
+  OUTBOUND
+  INBOUND
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  NEFT
+  RTGS
+  IMPS
+  CHEQUE
+  OTHER
+}
+
+enum PaymentVerificationStatus {
+  VERIFIED
+  PENDING_CLEARING
+  BOUNCED
+  REVERSED
+}
+
+enum AllocationStatus {
+  ACTIVE
+  REVERSED
+}
+
 model BusinessSettings {
   id                      String      @id @default(uuid()) @db.Uuid
   singletonKey            String      @unique @default("DEFAULT") @map("singleton_key") @db.VarChar(16)
@@ -143,22 +187,25 @@ model AuditEvent {
 }
 
 model Party {
-  id              String    @id @default(uuid()) @db.Uuid
-  partyType       PartyType @map("party_type")
-  name            String    @db.VarChar(200)
-  normalizedName  String    @map("normalized_name") @db.VarChar(200)
-  phone           String?   @db.VarChar(20)
-  normalizedPhone String?   @map("normalized_phone") @db.VarChar(20)
-  email           String?   @db.VarChar(320)
-  gstin           String?   @db.VarChar(15)
-  billingAddress  String?   @map("billing_address") @db.VarChar(500)
-  shippingAddress String?   @map("shipping_address") @db.VarChar(500)
-  state           String?   @db.VarChar(100)
-  notes           String?   @db.VarChar(1000)
-  isActive        Boolean   @default(true) @map("is_active")
-  version         Int       @default(1)
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id              String     @id @default(uuid()) @db.Uuid
+  partyType       PartyType  @map("party_type")
+  name            String     @db.VarChar(200)
+  normalizedName  String     @map("normalized_name") @db.VarChar(200)
+  phone           String?    @db.VarChar(20)
+  normalizedPhone String?    @map("normalized_phone") @db.VarChar(20)
+  email           String?    @db.VarChar(320)
+  gstin           String?    @db.VarChar(15)
+  billingAddress  String?    @map("billing_address") @db.VarChar(500)
+  shippingAddress String?    @map("shipping_address") @db.VarChar(500)
+  state           String?    @db.VarChar(100)
+  notes           String?    @db.VarChar(1000)
+  isActive        Boolean    @default(true) @map("is_active")
+  version         Int        @default(1)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  purchases       Purchase[]
+  sales           Sale[]
+  payments        Payment[]
 
   @@index([partyType, isActive])
   @@index([normalizedName])
@@ -201,4 +248,181 @@ model CatalogItem {
   @@index([normalizedName])
   @@index([unitId])
   @@map("catalog_items")
+}
+
+model IdempotencyRecord {
+  id             String   @id @default(uuid()) @db.Uuid
+  idempotencyKey String   @map("idempotency_key") @db.VarChar(128)
+  scope          String   @db.VarChar(128)
+  requestHash    String   @map("request_hash") @db.Char(64)
+  statusCode     Int      @map("status_code")
+  responseBody   Json     @map("response_body")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([idempotencyKey, scope])
+  @@map("idempotency_records")
+}
+
+model Purchase {
+  id                 String              @id @default(uuid()) @db.Uuid
+  supplierId         String              @map("supplier_id") @db.Uuid
+  entryMode          EntryMode           @default(APP_ENTRY) @map("entry_mode")
+  supplierInvoiceNo  String              @map("supplier_invoice_no") @db.VarChar(80)
+  invoiceDate        DateTime            @map("invoice_date") @db.Date
+  dueDate            DateTime?           @map("due_date") @db.Date
+  pricingMode        PricingMode         @default(EXCLUSIVE) @map("pricing_mode")
+  supplyType         SupplyType          @map("supply_type")
+  status             DocumentStatus      @default(DRAFT)
+  taxableSubtotal    Decimal             @map("taxable_subtotal") @db.Decimal(14, 2)
+  cgstTotal          Decimal             @map("cgst_total") @db.Decimal(14, 2)
+  sgstTotal          Decimal             @map("sgst_total") @db.Decimal(14, 2)
+  igstTotal          Decimal             @map("igst_total") @db.Decimal(14, 2)
+  freightCharges     Decimal             @default(0) @map("freight_charges") @db.Decimal(14, 2)
+  otherCharges       Decimal             @default(0) @map("other_charges") @db.Decimal(14, 2)
+  roundOff           Decimal             @default(0) @map("round_off") @db.Decimal(14, 2)
+  totalAmount        Decimal             @map("total_amount") @db.Decimal(14, 2)
+  notes              String?             @db.VarChar(1000)
+  cancellationReason String?             @map("cancellation_reason") @db.VarChar(500)
+  postedAt           DateTime?           @map("posted_at") @db.Timestamptz(6)
+  cancelledAt        DateTime?           @map("cancelled_at") @db.Timestamptz(6)
+  version            Int                 @default(1)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  supplier           Party               @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  lines              PurchaseLine[]
+  allocations        PaymentAllocation[]
+
+  @@index([supplierId, invoiceDate(sort: Desc)])
+  @@index([status, invoiceDate(sort: Desc)])
+  @@map("purchases")
+}
+
+model PurchaseLine {
+  id             String   @id @default(uuid()) @db.Uuid
+  purchaseId     String   @map("purchase_id") @db.Uuid
+  lineOrder      Int      @map("line_order")
+  catalogItemId  String?  @map("catalog_item_id") @db.Uuid
+  description    String   @db.VarChar(300)
+  hsnSacCode     String?  @map("hsn_sac_code") @db.VarChar(16)
+  unitCode       String   @map("unit_code") @db.VarChar(24)
+  quantity       Decimal  @db.Decimal(14, 4)
+  unitRate       Decimal  @map("unit_rate") @db.Decimal(14, 2)
+  discountAmount Decimal  @default(0) @map("discount_amount") @db.Decimal(14, 2)
+  taxRateId      String?  @map("tax_rate_id") @db.Uuid
+  taxRatePercent Decimal  @default(0) @map("tax_rate_percent") @db.Decimal(5, 2)
+  taxableValue   Decimal  @map("taxable_value") @db.Decimal(14, 2)
+  cgstAmount     Decimal  @default(0) @map("cgst_amount") @db.Decimal(14, 2)
+  sgstAmount     Decimal  @default(0) @map("sgst_amount") @db.Decimal(14, 2)
+  igstAmount     Decimal  @default(0) @map("igst_amount") @db.Decimal(14, 2)
+  lineTotal      Decimal  @map("line_total") @db.Decimal(14, 2)
+  purchase       Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+
+  @@index([purchaseId, lineOrder])
+  @@map("purchase_lines")
+}
+
+model Sale {
+  id                 String              @id @default(uuid()) @db.Uuid
+  customerId         String              @map("customer_id") @db.Uuid
+  entryMode          EntryMode           @default(APP_ENTRY) @map("entry_mode")
+  invoiceNumber      String?             @unique @map("invoice_number") @db.VarChar(64)
+  externalReference  String?             @map("external_reference") @db.VarChar(80)
+  invoiceDate        DateTime            @map("invoice_date") @db.Date
+  dueDate            DateTime?           @map("due_date") @db.Date
+  pricingMode        PricingMode         @default(EXCLUSIVE) @map("pricing_mode")
+  supplyType         SupplyType          @map("supply_type")
+  status             DocumentStatus      @default(DRAFT)
+  taxableSubtotal    Decimal             @map("taxable_subtotal") @db.Decimal(14, 2)
+  cgstTotal          Decimal             @map("cgst_total") @db.Decimal(14, 2)
+  sgstTotal          Decimal             @map("sgst_total") @db.Decimal(14, 2)
+  igstTotal          Decimal             @map("igst_total") @db.Decimal(14, 2)
+  freightCharges     Decimal             @default(0) @map("freight_charges") @db.Decimal(14, 2)
+  otherCharges       Decimal             @default(0) @map("other_charges") @db.Decimal(14, 2)
+  roundOff           Decimal             @default(0) @map("round_off") @db.Decimal(14, 2)
+  totalAmount        Decimal             @map("total_amount") @db.Decimal(14, 2)
+  notes              String?             @db.VarChar(1000)
+  cancellationReason String?             @map("cancellation_reason") @db.VarChar(500)
+  postedAt           DateTime?           @map("posted_at") @db.Timestamptz(6)
+  cancelledAt        DateTime?           @map("cancelled_at") @db.Timestamptz(6)
+  version            Int                 @default(1)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  customer           Party               @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  lines              SaleLine[]
+  allocations        PaymentAllocation[]
+
+  @@index([customerId, invoiceDate(sort: Desc)])
+  @@index([status, invoiceDate(sort: Desc)])
+  @@map("sales")
+}
+
+model SaleLine {
+  id             String  @id @default(uuid()) @db.Uuid
+  saleId         String  @map("sale_id") @db.Uuid
+  lineOrder      Int     @map("line_order")
+  catalogItemId  String? @map("catalog_item_id") @db.Uuid
+  description    String  @db.VarChar(300)
+  hsnSacCode     String? @map("hsn_sac_code") @db.VarChar(16)
+  unitCode       String  @map("unit_code") @db.VarChar(24)
+  quantity       Decimal @db.Decimal(14, 4)
+  unitRate       Decimal @map("unit_rate") @db.Decimal(14, 2)
+  discountAmount Decimal @default(0) @map("discount_amount") @db.Decimal(14, 2)
+  taxRateId      String? @map("tax_rate_id") @db.Uuid
+  taxRatePercent Decimal @default(0) @map("tax_rate_percent") @db.Decimal(5, 2)
+  taxableValue   Decimal @map("taxable_value") @db.Decimal(14, 2)
+  cgstAmount     Decimal @default(0) @map("cgst_amount") @db.Decimal(14, 2)
+  sgstAmount     Decimal @default(0) @map("sgst_amount") @db.Decimal(14, 2)
+  igstAmount     Decimal @default(0) @map("igst_amount") @db.Decimal(14, 2)
+  lineTotal      Decimal @map("line_total") @db.Decimal(14, 2)
+  sale           Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  @@index([saleId, lineOrder])
+  @@map("sale_lines")
+}
+
+model Payment {
+  id                      String                    @id @default(uuid()) @db.Uuid
+  direction               PaymentDirection
+  partyId                 String                    @map("party_id") @db.Uuid
+  paymentDate             DateTime                  @map("payment_date") @db.Date
+  amount                  Decimal                   @db.Decimal(14, 2)
+  refundedAmount          Decimal                   @default(0) @map("refunded_amount") @db.Decimal(14, 2)
+  mode                    PaymentMode
+  referenceNo             String?                   @map("reference_no") @db.VarChar(100)
+  accountLabel            String?                   @map("account_label") @db.VarChar(120)
+  notes                   String?                   @db.VarChar(1000)
+  verificationStatus      PaymentVerificationStatus @default(VERIFIED) @map("verification_status")
+  clearedAt               DateTime?                 @map("cleared_at") @db.Timestamptz(6)
+  reversedAt              DateTime?                 @map("reversed_at") @db.Timestamptz(6)
+  reversalReason          String?                   @map("reversal_reason") @db.VarChar(500)
+  linkedBankTransactionId String?                   @map("linked_bank_transaction_id") @db.Uuid
+  version                 Int                       @default(1)
+  createdAt               DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  party                   Party                     @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  allocations             PaymentAllocation[]
+
+  @@index([direction, paymentDate(sort: Desc)])
+  @@index([partyId, verificationStatus])
+  @@map("payments")
+}
+
+model PaymentAllocation {
+  id              String           @id @default(uuid()) @db.Uuid
+  paymentId       String           @map("payment_id") @db.Uuid
+  purchaseId      String?          @map("purchase_id") @db.Uuid
+  saleId          String?          @map("sale_id") @db.Uuid
+  allocatedAmount Decimal          @map("allocated_amount") @db.Decimal(14, 2)
+  status          AllocationStatus @default(ACTIVE)
+  reversedAt      DateTime?        @map("reversed_at") @db.Timestamptz(6)
+  reversalReason  String?          @map("reversal_reason") @db.VarChar(500)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  payment         Payment          @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  purchase        Purchase?        @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  sale            Sale?            @relation(fields: [saleId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId, status])
+  @@index([purchaseId, status])
+  @@index([saleId, status])
+  @@map("payment_allocations")
 }

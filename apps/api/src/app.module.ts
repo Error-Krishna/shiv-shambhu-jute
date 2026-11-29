@@ -14,6 +14,8 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.module';
 import { OwnerProfileModule } from './modules/owner-profile/owner-profile.module';
 import { PartiesModule } from './modules/parties/parties.module';
+import { PaymentsModule } from './modules/payments/payments.module';
+import { PurchasesModule } from './modules/purchases/purchases.module';
 import { SettingsModule } from './modules/settings/settings.module';
 
 @Module({
@@ -37,6 +39,8 @@ import { SettingsModule } from './modules/settings/settings.module';
     PartiesModule,
     CatalogModule,
     SettingsModule,
+    PurchasesModule,
+    PaymentsModule,
     HealthModule,
   ],
   providers: [

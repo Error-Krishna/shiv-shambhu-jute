@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { PrismaService } from '../src/database/prisma.service';
+import { resetTestDatabase } from './db-cleanup';
 import {
   PASSWORD_RESET_NOTIFIER,
   type PasswordResetNotifier,
@@ -51,10 +52,7 @@ describe('Auth, Audit & Security Integration Tests (Real PostgreSQL)', () => {
 
   beforeEach(async () => {
     capturedResetTokens = [];
-    await prisma.auditEvent.deleteMany({});
-    await prisma.passwordResetToken.deleteMany({});
-    await prisma.authSession.deleteMany({});
-    await prisma.ownerAccount.deleteMany({});
+    await resetTestDatabase(prisma);
   });
 
   afterAll(async () => {

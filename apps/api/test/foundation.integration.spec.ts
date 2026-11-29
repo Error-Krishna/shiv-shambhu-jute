@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { PrismaService } from '../src/database/prisma.service';
+import { resetTestDatabase } from './db-cleanup';
 
 describe('Foundation Integration (PostgreSQL + Health + OpenAPI + Constraints)', () => {
   let app: INestApplication;
@@ -61,7 +62,7 @@ describe('Foundation Integration (PostgreSQL + Health + OpenAPI + Constraints)',
   });
 
   it('enforces PostgreSQL single-owner constraint and transaction rollback', async () => {
-    await prisma.ownerAccount.deleteMany({});
+    await resetTestDatabase(prisma);
 
     await prisma.ownerAccount.create({
       data: {
