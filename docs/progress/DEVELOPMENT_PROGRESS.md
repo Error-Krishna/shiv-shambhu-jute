@@ -54,4 +54,24 @@
 - **Tests Executed:**
   - `pnpm --filter @jute/api test:unit`: 3 files, 10 tests passed
   - `pnpm --filter @jute/api test:integration`: 1 file, 3 tests passed (real PostgreSQL single-owner constraint, rollback, health/readiness, OpenAPI)
+- **Commit Hash:** `193f9a7`
+- **Push Status:** Pushed (`193f9a7` -> `origin/main`)
 - **Next Checkpoint:** Checkpoint 3 — Secure Owner Authentication, Provisioning, Audit Foundation, and Security Tests.
+
+---
+
+## Checkpoint 3 — Owner Authentication, Provisioning, Audit Foundation & Security Suite
+
+- **Date:** 2026-11-29
+- **Phase:** Phase 1 — Engineering Foundation
+- **Status:** Completed
+- **Implemented (TDD):**
+  - `apps/api/src/common/auth/` — Global deny-by-default `AuthGuard` (HttpOnly cookie + Bearer token, CSRF `Origin` validation on cookie mutations), extensible `PermissionsGuard` (`@RequirePermissions`), `@Public()`, `@CurrentAuth()`.
+  - `apps/api/src/modules/audit/` — Transactional `AuditService.record(tx, ...)` with sensitive metadata redaction + paginated `GET /api/v1/audit-events`.
+  - `apps/api/src/modules/auth/` — Argon2id `PasswordService`, strong password policy, `AuthService` & `AuthController` (bootstrap, login with 5-attempt lockout, logout, session listing, IDOR-safe session revocation, revoke-all, safe password reset request/confirm, change password, rate limiting via `@Throttle`).
+  - `apps/api/src/cli/provision-owner.ts` — CLI provisioning command (`owner:provision`) with zero default passwords.
+  - `apps/api/src/modules/owner-profile/` — `GET /api/v1/owner-profile` and audited `PATCH /api/v1/owner-profile`.
+- **Tests Executed:**
+  - `pnpm --filter @jute/api test:unit`: 5 files, 16 tests passed
+  - `pnpm --filter @jute/api test:integration`: 2 files, 9 tests passed (PostgreSQL constraints, transactions, auth, CSRF, lockout, IDOR, password reset, rate limiting, CORS)
+- **Next Checkpoint:** Checkpoint 4 — Next.js Web Foundation Shell, Owner Auth UI, Web Unit/E2E Tests, and Phase 1 Gate Review.
